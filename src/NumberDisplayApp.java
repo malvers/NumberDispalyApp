@@ -17,43 +17,47 @@ public class NumberDisplayApp extends JFrame {
     private boolean showReciprocal = false;
     private double runningSum = 0.0;
     private final JPanel rightPanel;
-    private int timerDelay = 500; // Initial delay in milliseconds
+    private int timerDelay = 0; // Initial delay in milliseconds
 
     public NumberDisplayApp() {
         setTitle("Number Display - S: Start/Stop, ESC: Reset, 1: Toggle 1/Tn, ↑↓: Speed");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(800, 300); // Slightly taller for speed display
+        setSize(1800, 300);
         setLocationRelativeTo(null);
 
         // Create main panel with two columns
         JPanel mainPanel = new JPanel(new GridLayout(1, 2, 20, 20));
         mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // Left panel - Running numbers
+        // Left panel - Running numbers with speed display
         JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.setBorder(BorderFactory.createTitledBorder("Running Numbers"));
         leftLabel = createNumberLabel();
         leftPanel.add(leftLabel, BorderLayout.CENTER);
 
-        // Speed display
+        // Speed display - now with equal height to sum display
         JPanel speedPanel = new JPanel(new BorderLayout());
         speedPanel.setBorder(BorderFactory.createTitledBorder("Speed"));
         speedLabel = createSpeedLabel();
         speedPanel.add(speedLabel, BorderLayout.CENTER);
+        // Set preferred size to match sum display height
+        speedPanel.setPreferredSize(new Dimension(0, 60)); // Equal height to sum panel
         leftPanel.add(speedPanel, BorderLayout.SOUTH);
 
         // Right panel - Triangular numbers with sum display
-        rightPanel = new JPanel(new BorderLayout(0, 10));
+        rightPanel = new JPanel(new BorderLayout(0, 0)); // Remove vertical gap
         rightPanel.setBorder(BorderFactory.createTitledBorder("Triangular Numbers"));
 
         rightLabel = createNumberLabel();
         rightPanel.add(rightLabel, BorderLayout.CENTER);
 
-        // Sum display panel
+        // Sum display panel - set fixed height
         JPanel sumPanel = new JPanel(new BorderLayout());
         sumPanel.setBorder(BorderFactory.createTitledBorder("Running Sum"));
         sumLabel = createSumLabel();
         sumPanel.add(sumLabel, BorderLayout.CENTER);
+        // Set preferred size for consistent height
+        sumPanel.setPreferredSize(new Dimension(0, 60)); // Equal height to speed panel
 
         rightPanel.add(sumPanel, BorderLayout.SOUTH);
 
@@ -99,8 +103,8 @@ public class NumberDisplayApp extends JFrame {
     }
 
     private JLabel createSpeedLabel() {
-        JLabel label = new JLabel("500 ms", SwingConstants.CENTER);
-        label.setFont(new Font("Arial", Font.BOLD, 18));
+        JLabel label = new JLabel("0 ms", SwingConstants.CENTER);
+        label.setFont(new Font("Arial", Font.BOLD, 24)); // Same font size as sum label
         label.setOpaque(true);
         label.setBackground(new Color(220, 240, 220));
         label.setBorder(BorderFactory.createLineBorder(Color.GRAY, 1));
@@ -128,18 +132,22 @@ public class NumberDisplayApp extends JFrame {
                     rightLabel.setText("∞");
                 } else {
                     currentValue = 1.0 / triangular;
-                    rightLabel.setText(String.format("%.6f", currentValue));
+                    rightLabel.setText(String.format("%.16f", currentValue));
                 }
             }
         } else {
             // Calculate Tn (triangular number)
             currentValue = calculateTriangularNumber(currentNumber);
-            rightLabel.setText(String.valueOf((int)currentValue));
+            rightLabel.setText(String.valueOf((int) currentValue));
         }
 
         // Update running sum
         runningSum += currentValue;
-        sumLabel.setText(String.format("%.6f", runningSum));
+        if (showReciprocal) {
+            sumLabel.setText(String.format("%.16f", runningSum));
+        } else {
+            sumLabel.setText("" + (long)runningSum);
+        }
 
         // Update the border title
         String newTitle = showReciprocal ? "1/Triangular Numbers" : "Triangular Numbers";
@@ -165,13 +173,11 @@ public class NumberDisplayApp extends JFrame {
     private void changeSpeed(boolean increase) {
         if (increase) {
             // Slow down (increase delay)
-            // Maximum delay (slowest speed)
             int MAX_DELAY = 2000;
             timerDelay = Math.min(MAX_DELAY, timerDelay + 50);
         } else {
             // Speed up (decrease delay)
-            // Minimum delay (fastest speed)
-            int MIN_DELAY = 10;
+            int MIN_DELAY = 0;
             timerDelay = Math.max(MIN_DELAY, timerDelay - 50);
         }
 
