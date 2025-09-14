@@ -1,0 +1,10 @@
+#!/bin/bash
+
+jpackage \
+  --input /Users/malvers/IdeaProjects/NumberDisplayApp/out/artifacts/NumberDisplayApp_jar\
+  --main-jar NumberDisplayApp.jar\
+  --main-class NumberDisplayApp\
+  --name NumberDisplayApp\
+  --type app-image\
+  --app-version 1.0\
+  --dest /Users/malvers/Desktop/DemoPrograms\
