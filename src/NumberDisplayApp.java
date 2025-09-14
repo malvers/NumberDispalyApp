@@ -2,26 +2,22 @@ import MyTools.Make;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
 public class NumberDisplayApp extends JFrame {
 
-    private JLabel leftLabel;
-    private JLabel rightLabel;
-    private JLabel sumLabel;
-    private JLabel speedLabel;
-    private Timer timer;
+    private final JLabel leftLabel;
+    private final JLabel rightLabel;
+    private final JLabel sumLabel;
+    private final JLabel speedLabel;
+    private final Timer timer;
     private int currentNumber = 0;
     private boolean isRunning = false;
     private boolean showReciprocal = false;
     private double runningSum = 0.0;
-    private JPanel rightPanel;
+    private final JPanel rightPanel;
     private int timerDelay = 500; // Initial delay in milliseconds
-    private final int MIN_DELAY = 50; // Minimum delay (fastest speed)
-    private final int MAX_DELAY = 2000; // Maximum delay (slowest speed)
 
     public NumberDisplayApp() {
         setTitle("Number Display - S: Start/Stop, ESC: Reset, 1: Toggle 1/Tn, ↑↓: Speed");
@@ -67,12 +63,7 @@ public class NumberDisplayApp extends JFrame {
         add(mainPanel);
 
         // Setup timer
-        timer = new Timer(timerDelay, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                updateNumbers();
-            }
-        });
+        timer = new Timer(timerDelay, e -> updateNumbers());
 
         // Key listener for controls
         addKeyListener(new KeyAdapter() {
@@ -174,9 +165,13 @@ public class NumberDisplayApp extends JFrame {
     private void changeSpeed(boolean increase) {
         if (increase) {
             // Slow down (increase delay)
+            // Maximum delay (slowest speed)
+            int MAX_DELAY = 2000;
             timerDelay = Math.min(MAX_DELAY, timerDelay + 50);
         } else {
             // Speed up (decrease delay)
+            // Minimum delay (fastest speed)
+            int MIN_DELAY = 10;
             timerDelay = Math.max(MIN_DELAY, timerDelay - 50);
         }
 
